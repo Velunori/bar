@@ -17,6 +17,8 @@ All consumers import `../lib/kit` (or the corresponding nested relative path). T
 
 Install the library before the bar. Installing only the library must not register or activate a bar. Installing the bar is optional for all feature plugins. The bar-specific appearance controls are available only while Floating Bars is active; standalone feature controls retain the stock host's APIs and shared default styling.
 
-This refactor is prepared in isolated source checkouts. The old `core/` checkout remains unchanged. The workspace owner has removed its `velunori.core` alias; it must not be recreated. Older live consumer sources still import that path and need coordinated migration before reloading. Do not remove those paths until every installed consumer has been migrated. The GitHub repository rename and deployment to the desktop are separate from local preparation; public URLs have not been renamed yet.
+## Migrating from core
 
-Before migrating a desktop, back up shell configuration, move all selected consumers and their shared library together, update the selected bar ID from `velunori.core` to `velunori.bar` only if Floating Bars is desired, and verify the native shell. Do not remove the old paths while links or imports still depend on them. No real migration, theme activation, lock/authentication or system update is performed by development checks.
+Earlier releases shipped one `core` plugin (`velunori.core`) that held both the bars and the shared kit. It is retired. Plugins that still import `../velunori.core/kit` must be updated to `../lib/kit` together with an installed library; mixing the two layouts fails to load.
+
+To migrate an existing desktop, back up `${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json`, switch to the stock bar (`omarchy plugin enable omarchy.bar`), and remove or disable the old Velunori plugins following their restore instructions. Then install the current suite with the [Velunori installer](https://github.com/Velunori/velunori#install), selecting `bar` only if you want Floating Bars. Calendar data is kept. Verify the shell afterwards; no migration step locks the session, authenticates or runs a system update.
