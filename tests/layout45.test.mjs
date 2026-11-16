@@ -53,3 +53,20 @@ test('real drag/drop writer preserves inline settings and unrelated regions, inc
     assert.equal(context.moveModuleInConfig(config,'left','omarchy.tray','tray',''),false);
     assert.equal(config.bar.layout.left.length,2);
 });
+
+
+test('4.5 tray visible width is not trimmed a second time', () => {
+    const expression = source.match(/readonly property real hiddenDrawerExtent: ([\s\S]*?)\n\s*readonly property real leadingTrim:/)[1].trim();
+    const evaluate = (modern, drawerExtent, revealExtent) => vm.runInNewContext(expression, {
+        root: {hostTraySections: modern}, moduleName: 'omarchy.tray', activeItem: {drawerExtent, revealExtent}, Math
+    });
+    // Modern native tray: pinned icons + handle + animated revealExtent.
+    for (const reveal of [0, 81, 162]) {
+        const nativeWidth = 27 + reveal;
+        assert.equal(evaluate(true, 162, reveal), 0);
+        assert.equal(nativeWidth - evaluate(true, 162, reveal), 27 + reveal);
+    }
+    // Older tray reserves the whole drawer, requiring the legacy trim.
+    assert.equal(189 - evaluate(false, 162, 0), 27);
+    assert.equal(189 - evaluate(false, 162, 162), 189);
+});

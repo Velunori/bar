@@ -4,7 +4,7 @@
 the installed Omarchy **4.0.6-1** package. `BarModel.js` is copied from the
 same directory. Upstream: https://github.com/basecamp/omarchy.
 
-`kit/Panel.qml` is adapted from `shell/Ui/KeyboardPanel.qml` in that package.
+The previously bundled shared kit is now owned by Velunori Library and retains its own third-party notices.
 
 Copyright (c) David Heinemeier Hansson. Licensed under the MIT license,
 included in `LICENSE`. Upstream license:

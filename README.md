@@ -1,31 +1,33 @@
-# Velunori
+# Velunori Bar
 
-> A floating bar for Omarchy in two layouts, with the design kit every other Velunori plugin is built on.
+A floating bar for Omarchy in two layouts, using the independent Velunori Library.
 
 ![Appearance settings with the Island and Orbit layouts](docs/preview.png)
 
 ## Features
 
+- Uses native Omarchy icon metrics; the Appearance button shares the system icon slot and balanced capsule padding. Native style tokens are never overridden.
+
 - **Island** groups your existing widgets in one centred capsule; **Orbit** splits left, centre and right into three floating capsules.
 - Appearance settings with drawn previews, a live preview on the desktop, three accents (Lavender, Mint, Pearl), an animation switch, and Apply / Cancel.
 - With the standalone Velunori theme active, Apply also synchronizes the saved accent to Chromium through Omarchy’s existing browser policy helper. Preview/Cancel leave Chromium unchanged.
 - Your widget order and widget settings stay in Omarchy's own `bar.layout`; switching back to the original bar keeps them.
-- A shared vector brand mark and logotype, with accent and monochrome exports. The menu launcher uses it in place of the Omarchy glyph. See [branding](docs/branding.md) and the [identity sheet](docs/branding.png).
+- A shared vector brand mark and logotype, with accent and monochrome exports. The menu launcher uses it in place of the Omarchy glyph. See [library branding](https://github.com/Velunori/lib/blob/main/docs/branding.md) and the [library identity sheet](https://github.com/Velunori/lib/blob/main/docs/branding.png).
 - Built-in workspaces are drawn as dots with an accent pill for the active one.
 - Panels can opt into centering on their Island/Orbit capsule instead of the clicked icon, while staying within screen edges.
-- A design kit (`kit/`) with the theme, panel, buttons, toggles and sliders that the other Velunori plugins import.
+- Uses the shared `Velunori/lib` design kit; other plugins do not depend on this bar.
 
 ## Requirements
 
-Omarchy with the shell plugin API and Python 3. Developed against **Omarchy 4.0.6-1**.
+Omarchy with the shell plugin API, Python 3 and Velunori Library API 1 (version 1.x). Install the library first. Developed against **Omarchy 4.0.6-1**.
 
 ## Install
 
 ```bash
-bash ~/dev/Velunori/core/scripts/install-local.sh
+bash bar/scripts/install-local.sh
 ```
 
-The installer backs up `shell.json`, links this checkout into `~/.config/omarchy/plugins/velunori.core` and enables the bar. It refuses to overwrite another installation and changes no packaged Omarchy files.
+The installer backs up `shell.json`, links this checkout into `~/.config/omarchy/plugins/velunori.bar` and enables the bar. It refuses to overwrite another installation and changes no packaged Omarchy files.
 
 Return to the original bar at any time; the widget layout and your Velunori preferences are kept:
 
@@ -53,7 +55,7 @@ Settings are stored under `bar.velunori` in `shell.json`:
 
 ## For plugin authors
 
-Feature plugins import `kit/` from the sibling directory `velunori.core`. `components/` and `design/` are internal. The contract, installation paths and compatibility rules are in [docs/kit-v1.md](docs/kit-v1.md).
+All plugins import the shared kit from the real sibling `lib/` directory. The bar contains only bar behavior and consumes the library like any other plugin. See [the migration notes](docs/library-migration.md).
 
 `scripts/compose-preview.sh <screenshot> <docs/preview.png>` produces the preview image used at the top of every Velunori README.
 
@@ -78,7 +80,7 @@ Velunori is a set of independent plugins for the [Omarchy](https://omarchy.org) 
 
 | Plugin | What it is |
 | --- | --- |
-| **core** (this repository) | The Island and Orbit bars, the appearance settings and the shared design kit |
+| **bar** (this repository) | The optional Island and Orbit floating bars |
 | [clock](https://github.com/velunori/clock) | Clock in the bar with a month calendar |
 | [control-center](https://github.com/velunori/control-center) | Sound, displays, network, capture and reminders in one panel |
 | [notifications](https://github.com/velunori/notifications) | Notification cards and a session history |
@@ -86,6 +88,10 @@ Velunori is a set of independent plugins for the [Omarchy](https://omarchy.org) 
 | [update](https://github.com/velunori/update) | A window for `omarchy update` with release notes and live progress |
 | [weather](https://github.com/velunori/weather) | Weather in the bar with a forecast panel |
 | [lockscreen](https://github.com/velunori/lockscreen) | Serene lock screen using Omarchy's session lock and authentication |
+
+## Contributing
+
+Read the organization’s [contributor guide](https://github.com/Velunori/.github/blob/main/CONTRIBUTING.md), [plugin-author guide](https://github.com/Velunori/.github/blob/main/docs/plugin-authoring.md), and [suite inclusion process](https://github.com/Velunori/.github/blob/main/docs/suite-inclusion.md). The authoring guide includes a minimal example and distinguishes the prepared library migration from published branches. These shared documents are being prepared locally alongside this change.
 
 ## License
 

@@ -11,10 +11,11 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "BarModel.js" as BarModel
-import "design/Appearance.js" as Appearance
-import "design"
+import "../lib/design/Appearance.js" as Appearance
+import "../lib/design"
 import "components"
-import "kit" as Velunori
+import "../lib/components"
+import "../lib/kit" as Velunori
 
 Item {
   id: root
@@ -191,7 +192,8 @@ Item {
     function hideSettings(): void { root.closeSettings() }
     function status(): string {
       return JSON.stringify({style: root.appearance.style, ready: root.hostReady, controlCenterOpened: root.controlCenterWidget() ? root.controlCenterWidget().opened : settingsOwner.opened,
-        coreVersion: "0.4.1",
+        barVersion: "0.5.0",
+        coreVersion: "0.5.0",
         availableControlPanels: [],
         activePanel: root.activePopout && "moduleName" in root.activePopout ? root.activePopout.moduleName : "",
         widgets: root.debugBarGeometry()})
@@ -1666,18 +1668,18 @@ Item {
             id: rightCapsule
             readonly property bool velunoriPanelAnchor: floatingLayout.spread
             x: floatingLayout.spread ? capsuleViewport.width - width - tokens.edgeGap : leftCapsule.width + centerCapsule.width + floatingLayout.sectionGap * 2
-            width: rightWidgets.width + (settingsButton.visible ? 60 : 28)
+            width: rightWidgets.width + 28 + (settingsButton.visible ? Style.bar.iconSlot : 0)
             height: tokens.barHeight
             radius: tokens.radius
             color: floatingLayout.spread ? tokens.background : "transparent"
             border.color: floatingLayout.spread ? tokens.border : "transparent"
-            RightModules { id: rightWidgets; x: 12; anchors.verticalCenter: parent.verticalCenter }
+            RightModules { id: rightWidgets; x: 14; anchors.verticalCenter: parent.verticalCenter }
             Rectangle {
               id: settingsButton
-              anchors.right: parent.right; anchors.rightMargin: 12
+              anchors.right: parent.right; anchors.rightMargin: 14
               anchors.verticalCenter: parent.verticalCenter
               visible: !root.controlCenterWidget()
-              width: 28; height: 28; radius: 10
+              width: Style.bar.iconSlot; height: Math.min(Style.bar.iconSlot, tokens.barHeight - 4); radius: 10
               readonly property bool selected: settingsOwner.opened && settingsOwner.anchorItem === settingsButton
               readonly property bool tooltipHovered: settingsHover.hovered
               color: selected || settingsPointer.containsMouse ? tokens.surface : "transparent"
@@ -1692,11 +1694,12 @@ Item {
                   })
                 }
               }
-              Image {
+              OpticalGlyph {
                 anchors.centerIn: parent
-                width: 16; height: 16
-                source: "assets/settings.svg"
-                sourceSize: Qt.size(32, 32)
+                width: Style.bar.iconCanvas; height: width
+                text: "\uf013"; color: tokens.text
+                fontFamily: root.fontFamily; fontSize: Style.bar.iconFont
+                paintedSize: Style.bar.iconSize
               }
               MouseArea {
                 id: settingsPointer
@@ -2214,10 +2217,9 @@ Item {
       var hint = activeItem && key in activeItem ? activeItem[key] : undefined
       return BarModel.panelIndicatorExtent(hint, Math.max(Style.space(10), Math.round((root.vertical ? slot.height : slot.width) * 0.55)))
     }
-    // Omarchy's tray reserves its entire drawer even while collapsed. Floating
-    // capsules reserve only the visible portion; preserve the widget's internal
-    // geometry by translating its loader left by the hidden drawer extent.
-    readonly property real hiddenDrawerExtent: moduleName === "omarchy.tray" && activeItem
+    // The 4.5 tray reports its visible animated width already. Only older
+    // hosts reserve the entire hidden drawer; trimming 4.5 twice hides its handle.
+    readonly property real hiddenDrawerExtent: !root.hostTraySections && moduleName === "omarchy.tray" && activeItem
       && "drawerExtent" in activeItem && "revealExtent" in activeItem
       ? Math.max(0, activeItem.drawerExtent - activeItem.revealExtent) : 0
     readonly property real leadingTrim: activeItem && "fixedEdge" in activeItem && activeItem.fixedEdge === "start" ? 0 : hiddenDrawerExtent

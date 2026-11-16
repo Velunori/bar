@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "velunori.core",
-  "name": "Velunori",
-  "version": "0.4.4",
+  "id": "velunori.bar",
+  "name": "Velunori Bar",
+  "version": "0.5.0",
   "author": "Velunori",
   "description": "Floating Island and Orbit bars with visual appearance settings.",
   "kinds": [
@@ -10,5 +10,14 @@
   ],
   "entryPoints": {
     "bar": "Bar.qml"
+  },
+  "velunori": {
+    "dependencies": {
+      "velunori.lib": {
+        "apiVersion": 1,
+        "minimumVersion": "1.0.0",
+        "maximumExclusive": "2.0.0"
+      }
+    }
   }
 }

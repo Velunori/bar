@@ -2,9 +2,11 @@
 # Run from your terminal: links this checkout and activates the replacement bar.
 set -euo pipefail
 repo_dir=$(cd "$(dirname "$0")/.." && pwd -P)
-bash "$repo_dir/scripts/prepare-dev-layout.sh"
+lib_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/lib"
+bash "$lib_dir/scripts/check-install.sh"
+bash "$lib_dir/scripts/check-consumer.sh" "$repo_dir"
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy"
-plugin_dir="$config_dir/plugins/velunori.core"
+plugin_dir="$config_dir/plugins/velunori.bar"
 for executable in omarchy omarchy-shell python3; do
   command -v "$executable" >/dev/null || { echo "Missing: $executable" >&2; exit 1; }
 done
@@ -28,7 +30,7 @@ for attempt in {1..25}; do
   if omarchy-shell shell listPlugins | python3 -c '
 import json, sys
 plugins = json.load(sys.stdin)
-sys.exit(0 if any(p.get("id") == "velunori.core" for p in plugins) else 1)
+sys.exit(0 if any(p.get("id") == "velunori.bar" for p in plugins) else 1)
 '; then
     discovered=true
     break
@@ -36,7 +38,7 @@ sys.exit(0 if any(p.get("id") == "velunori.core" for p in plugins) else 1)
   sleep 0.2
 done
 [[ "$discovered" == true ]] || { echo 'Plugin discovery failed; original bar remains selected.' >&2; exit 1; }
-omarchy plugin enable velunori.core
+omarchy plugin enable velunori.bar
 echo 'Velunori enabled. Open appearance settings with:'
 echo '  omarchy-shell velunori settings'
 echo 'Return to the original bar with:'

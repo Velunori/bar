@@ -23,9 +23,9 @@ prove the host race is fixed. No system binary or package was changed.
 ## Velunori import fixes
 
 The scanner resolves directory imports through filesystem symlinks. With
-`plugins/velunori.clock -> ~/dev/Velunori/clock`, `../velunori.core/kit` also needs
-the physical sibling `~/dev/Velunori/velunori.core`. A helper now creates the
-alias `velunori.core -> core`, refusing to replace unrelated paths. Both local
+`plugins/velunori.clock -> ~/dev/Velunori/clock`, `../velunori.bar/kit` also needs
+the physical sibling `~/dev/Velunori/velunori.bar`. A helper now creates the
+alias `velunori.bar -> core`, refusing to replace unrelated paths. Both local
 installers call it. Actual clones named after manifest IDs need no extra alias.
 
 Kit, components, design tokens and clock now have explicit `qmldir` files.
@@ -35,7 +35,7 @@ directories. These changes fix import warnings, not the independent C++ race.
 ## Checks
 
 ```bash
-bash core/scripts/check.sh
+bash bar/scripts/check.sh
 VELUNORI_TEST_STARTS=3 bash clock/scripts/check.sh
 VELUNORI_TEST_LAYOUT=symlink VELUNORI_TEST_STARTS=3 bash clock/scripts/check.sh
 ```

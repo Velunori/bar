@@ -2,7 +2,7 @@
 import Quickshell
 import QtQuick
 import "../components"
-import "../kit" as V
+import "../lib/kit" as V
 ShellRoot {
     property string failure: ""
     property int previews: 0
