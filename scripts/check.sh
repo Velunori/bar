@@ -28,3 +28,12 @@ env -u DISPLAY -u WAYLAND_DISPLAY XDG_RUNTIME_DIR="$work" \
 cat "$work/ui.log"
 rg -q SETTINGS_TEST_PASSED "$work/ui.log"
 ! rg -q 'SETTINGS_TEST_FAILED|Failed to load|ReferenceError|TypeError|Binding loop|Unable to assign' "$work/ui.log"
+if [[ -n ${VELUNORI_PREVIEW_PATH:-} ]]; then
+  VELUNORI_PREVIEW_PATH=$(realpath -m -- "$VELUNORI_PREVIEW_PATH")
+  sed -e 's|"../lib/kit"|"lib/kit"|' "$root/tests/preview.qml" > "$work/preview.qml"
+  env -u DISPLAY -u WAYLAND_DISPLAY XDG_RUNTIME_DIR="$work" VELUNORI_PREVIEW_PATH="$VELUNORI_PREVIEW_PATH" \
+    QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=generic QT_QUICK_BACKEND=software QT_QUICK_CONTROLS_STYLE=Basic \
+    timeout 15s quickshell -p "$work/preview.qml" --no-color > "$work/preview.log" 2>&1 || { cat "$work/preview.log"; exit 1; }
+  ! rg -q 'BAR_PREVIEW_FAILED|Failed to load|ReferenceError|TypeError|Unable to assign' "$work/preview.log" || { cat "$work/preview.log"; exit 1; }
+  rg -q BAR_PREVIEW_SAVED "$work/preview.log"
+fi

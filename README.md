@@ -47,23 +47,21 @@ Settings are stored under `bar.velunori` in `shell.json`:
 { "style": "island", "accent": "lavender", "motion": true }
 ```
 
-## Screens
-
-| Appearance | System |
-| --- | --- |
-| ![Appearance settings](docs/settings-preview.png) | ![System page](docs/system-preview.png) |
-
 ## For plugin authors
 
 All plugins import the shared kit from the real sibling `lib/` directory. The bar contains only bar behavior and consumes the library like any other plugin. See [the migration notes](docs/library-migration.md).
 
-`scripts/compose-preview.sh <screenshot> <docs/preview.png>` produces the preview image used at the top of every Velunori README.
+The library's `scripts/compose-preview.sh <screenshot> <docs/preview.png>` produces the preview image used at the top of every Velunori README.
 
 ## Development
 
 ```bash
 bash scripts/check.sh
+VELUNORI_PREVIEW_PATH=docs/settings-preview.png bash scripts/check.sh
+bash ../lib/scripts/compose-preview.sh docs/settings-preview.png docs/preview.png
 ```
+
+With `VELUNORI_PREVIEW_PATH`, the check also renders the Appearance editor offscreen, as shown in the settings panel. It reads no live settings.
 
 Checks cover the browser accent bridge with temporary profiles and mocked privileged commands, the settings lifecycle, normalisation, collision thresholds and QML lint. They run headlessly and do not verify layer-shell placement, input masks, shell IPC or persistence through the real host; those need a look in the desktop session.
 
