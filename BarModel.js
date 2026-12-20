@@ -3,11 +3,20 @@ var sections = ["left", "centerBegin", "center", "centerEnd", "right", "tray"];
 function isCenter(region) { return ["centerBegin", "center", "centerEnd"].indexOf(region) !== -1; }
 function normalizeSections(layout, normalizeSection) {
   var source = layout || {}, result = {};
+  var managerSeen = false;
   var unified = sections.some(function(region) {
     return (Array.isArray(source[region]) ? source[region] : []).some(function(entry) { return entryId(entry) === "velunori.control-center"; });
   });
   sections.forEach(function(region) {
     var entries = normalizeSection(Array.isArray(source[region]) ? source[region] : []);
+    // Older configurations can contain the manager in both center and right.
+    // Its manifest disallows multiple instances; retain the first placement.
+    entries = entries.filter(function(entry) {
+      if (entryId(entry) !== "velunori.plugins") return true;
+      if (managerSeen) return false;
+      managerSeen = true;
+      return true;
+    });
     if (unified) entries = withoutDesktopControls(entries);
     // A tray can never contain itself, including malformed external config.
     if (region === "tray") entries = entries.filter(function(entry) { return entryId(entry) !== "omarchy.tray"; });

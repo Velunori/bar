@@ -35,6 +35,17 @@ test('control-center filtering covers the new regions without mutating saved pla
     assert.deepEqual(result.tray,[{id:'custom.hidden'}]);
     assert.deepEqual(layout.centerBegin,['omarchy.audio']);
 });
+test('plugin manager renders once while preserving its first placement and saved layout',()=>{
+    const layout={center:[{id:'velunori.plugins',custom:3},'clock'],right:['velunori.plugins','mail'],tray:['velunori.plugins']};
+    const before=JSON.stringify(layout);
+    const result=plain(context.normalizeSections(layout,normalizeEntry));
+    assert.deepEqual(result.center,[{id:'velunori.plugins',custom:3},{id:'clock'}]);
+    assert.deepEqual(result.right,[{id:'mail'}]);
+    assert.deepEqual(result.tray,[]);
+    assert.equal(JSON.stringify(layout),before);
+    const rightOnly=plain(context.normalizeSections({right:['velunori.plugins']},normalizeEntry));
+    assert.deepEqual(rightOnly.right,[{id:'velunori.plugins'}]);
+});
 test('inline settings detect new-region changes and structural moves',()=>{
     const current=context.normalizeSections({centerEnd:[{id:'weather',unit:'metric'}],tray:[{id:'hidden',value:1}]},normalizeEntry);
     const next=plain(current);next.centerEnd[0].unit='imperial';next.tray[0].value=2;

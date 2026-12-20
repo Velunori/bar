@@ -5,19 +5,27 @@ lib_dir="${VELUNORI_LIB_PATH:-$(dirname "$root")/lib}"
 bash "$lib_dir/scripts/check-install.sh"
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s "$root/tests" -p 'test_*.py'
 node "$root/tests/appearance-host.test.mjs"
-node "$root/tests/workspaces.test.mjs" "$root/tests/layout45.test.mjs"
+node "$root/tests/workspaces.test.mjs"
+node "$root/tests/layout45.test.mjs"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 chmod 700 "$work"
 shell_root="${OMARCHY_PATH:-/usr/share/omarchy}/shell"
-mkdir -p "$work/imports/qs" "$work/bar"
+mkdir -p "$work/imports/qs"
+case "${VELUNORI_TEST_LAYOUT:-copy}" in
+  copy) mkdir "$work/bar" "$work/lib" ;;
+  symlink)
+    mkdir -p "$work/checkouts/bar" "$work/checkouts/lib"
+    ln -s "$work/checkouts/bar" "$work/bar"
+    ln -s "$work/checkouts/lib" "$work/lib" ;;
+  *) echo "Unknown test layout" >&2; exit 1 ;;
+esac
 for module in Commons Ui; do
   ln -s "$shell_root/$module" "$work/imports/qs/$module"
   ln -s "$shell_root/$module" "$work/$module"
 done
 cp "$root/Bar.qml" "$root/BarModel.js" "$root/BrowserAccent.qml" "$work/bar/"
 cp -r "$root/components" "$work/bar/components"
-mkdir "$work/lib"
 cp -r "$lib_dir/kit" "$lib_dir/components" "$lib_dir/design" "$lib_dir/assets" "$work/lib/"
 /usr/lib/qt6/bin/qmllint -I "$work/imports" --unqualified info --missing-property info --incompatible-type info \
   "$work/bar/Bar.qml" "$work/bar/BrowserAccent.qml" "$work/bar/components/"*.qml > "$work/bar-lint.log" 2>&1 || { cat "$work/bar-lint.log"; exit 1; }
