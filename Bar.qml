@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
 import QtQuick.Controls as Controls
 import qs.Commons
 import qs.Commons as Commons
@@ -1422,18 +1423,21 @@ Item {
     onFileChanged: barHiddenProbe.running = true
   }
 
-  // The directory watch can permanently stop delivering events after flag
-  // changes land in quick succession, stranding the bar off screen until the
-  // shell restarts. `omarchy-toggle-bar` nudges this after flipping the flag
-  // so the probe re-reads it even when the watch has gone quiet.
-  IpcHandler {
-    target: "omarchy.bar"
-
-    // Start rather than restart: a probe already in flight was launched by the
-    // directory watch after the flag flipped, so its answer is current, and
-    // killing it here can swallow the result entirely.
-    function syncHidden(): void {
-      barHiddenProbe.running = true
+  // The host keeps its own omarchy.bar IPC target alive even for custom bars.
+  // Observe the flag directly as well, so rapid toggles converge without
+  // competing with the built-in handler or polling a shell command.
+  FolderListModel {
+    folder: "file://" + root.home + "/.local/state/omarchy/toggles"
+    nameFilters: ["bar-off"]
+    showDirs: false
+    onCountChanged: flagSettled.restart()
+  }
+  Timer {
+    id: flagSettled
+    interval: 100
+    onTriggered: {
+      if (barHiddenProbe.running) restart()
+      else barHiddenProbe.running = true
     }
   }
 
@@ -2429,7 +2433,8 @@ Item {
 
     function injectProps() {
       var target = activeItem
-      if (!target) return
+      // Deferred injections may outlive the bar during a shell restart.
+      if (!target || !root || typeof root.pluginBarApiFor !== "function") return
       if ("bar" in target) target.bar = firstParty || moduleName === "omarchy.workspaces"
         ? root : root.pluginBarApiFor(pluginApiId, moduleName, registered)
       if ("moduleName" in target) target.moduleName = moduleName
